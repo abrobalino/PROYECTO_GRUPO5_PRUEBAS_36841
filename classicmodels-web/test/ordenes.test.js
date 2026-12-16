@@ -204,6 +204,45 @@ describe('Pruebas de la API de Órdenes de Trabajo (/api/ordenes)', () => {
       expect(orden.body.datos.estado).toBe('PENDIENTE');
       expect(orden.body.datos.detalle[0].cantidad).toBe(3);
     });
+
+    it('Debe actualizar una orden activa y validar retroceso de estado y detalle', async () => {
+      const creada = await request(app).post('/api/ordenes')
+        .send({ ...base, estado: 'EN PROCESO', detalle: [{ codigoServicio: 'SRV-001', cantidad: 1 }] });
+      const num = creada.body.numero;
+
+      const badHeader = await request(app).put('/api/ordenes/' + num).send({ estado: 'INVALIDO' });
+      expect(badHeader.status).toBe(400);
+
+      const retroceso = await request(app).put('/api/ordenes/' + num).send({ estado: 'PENDIENTE' });
+      expect(retroceso.status).toBe(400);
+      expect(retroceso.body.mensaje).toMatch(/no puede retroceder/);
+
+      const badDetalle = await request(app).put('/api/ordenes/' + num).send({ detalle: [] });
+      expect(badDetalle.status).toBe(400);
+
+      const ok = await request(app).put('/api/ordenes/' + num).send({
+        estado: 'TERMINADA',
+        observaciones: 'Actualizada en test',
+        detalle: [{ codigoServicio: 'SRV-001', cantidad: 2 }]
+      });
+      expect(ok.status).toBe(200);
+      expect(ok.body.ok).toBe(true);
+    });
+
+    it('Debe eliminar solo órdenes PENDIENTES y rechazar inexistentes o en otro estado', async () => {
+      const notFound = await request(app).delete('/api/ordenes/99999');
+      expect(notFound.status).toBe(404);
+
+      const noPendiente = await request(app).delete('/api/ordenes/1001');
+      expect(noPendiente.status).toBe(400);
+      expect(noPendiente.body.mensaje).toBe('Solo se pueden eliminar ordenes PENDIENTES');
+
+      const creada = await request(app).post('/api/ordenes')
+        .send({ ...base, estado: 'PENDIENTE', detalle: [{ codigoServicio: 'SRV-001', cantidad: 1 }] });
+      const borrada = await request(app).delete('/api/ordenes/' + creada.body.numero);
+      expect(borrada.status).toBe(200);
+      expect(borrada.body.ok).toBe(true);
+    });
   });
 
 });

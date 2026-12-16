@@ -22,3 +22,7 @@ Thumbs.db
 .vscode/
 .idea/
 .scannerwork/
+
+# Reportes y artefactos de Playwright
+playwright-report/
+test-results/

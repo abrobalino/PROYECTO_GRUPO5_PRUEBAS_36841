@@ -145,5 +145,35 @@ describe('Pruebas de la API de Clientes (/api/clientes)', () => {
       expect(res.status).toBe(404);
       expect(res.body).toHaveProperty('mensaje', 'Cliente no encontrado');
     });
+
+    it('Debe crear, rechazar duplicado, actualizar y eliminar un cliente sin vehiculos', async () => {
+      const cli = {
+        cedula: '1799887766',
+        nombres: 'Cliente Temporal',
+        telefono: '0991234567',
+        email: 'temporal@correo.com',
+        direccion: 'Av. Prueba 123'
+      };
+      const creado = await request(app).post('/api/clientes').send(cli);
+      expect(creado.status).toBe(200);
+
+      const dup = await request(app).post('/api/clientes').send(cli);
+      expect(dup.status).toBe(400);
+      expect(dup.body).toHaveProperty('mensaje', 'Ya existe un cliente con esa cedula');
+
+      const put404 = await request(app).put('/api/clientes/1700000000').send({ nombres: 'X' });
+      expect(put404.status).toBe(404);
+
+      const putBad = await request(app).put('/api/clientes/1799887766').send({ email: 'malo' });
+      expect(putBad.status).toBe(400);
+
+      const putOk = await request(app).put('/api/clientes/1799887766').send({ nombres: 'Cliente Editado' });
+      expect(putOk.status).toBe(200);
+      expect(putOk.body.ok).toBe(true);
+
+      const delOk = await request(app).delete('/api/clientes/1799887766');
+      expect(delOk.status).toBe(200);
+      expect(delOk.body.ok).toBe(true);
+    });
   });
 });

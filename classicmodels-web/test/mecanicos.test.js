@@ -171,4 +171,36 @@ describe('Pruebas de la API de Mecánicos (/api/mecanicos)', () => {
       expect(res.body.mensaje).toBe('Rol no valido');
     });
   });
+
+  describe('DELETE /api/mecanicos/:id', () => {
+    it('Debe retornar 404 si el mecánico no existe', async () => {
+      const res = await request(app).delete('/api/mecanicos/9999');
+
+      expect(res.status).toBe(404);
+      expect(res.body.ok).toBe(false);
+    });
+
+    it('Debe marcar como inactivo si el mecánico tiene órdenes', async () => {
+      const res = await request(app).delete('/api/mecanicos/2');
+
+      expect(res.status).toBe(200);
+      expect(res.body.ok).toBe(true);
+      expect(res.body.mensaje).toMatch(/inactivo/);
+    });
+
+    it('Debe eliminar un mecánico sin órdenes', async () => {
+      const creado = await request(app).post('/api/mecanicos').send({
+        nombres: 'Mecanico Borrable',
+        especialidad: 'Pintura',
+        usuario: 'mec_borrable',
+        password: 'password123',
+        rol: 'MECANICO'
+      });
+      const res = await request(app).delete('/api/mecanicos/' + creado.body.id);
+
+      expect(res.status).toBe(200);
+      expect(res.body.ok).toBe(true);
+      expect(res.body.mensaje).toBe('Mecanico eliminado');
+    });
+  });
 });
