@@ -156,6 +156,31 @@ async function configurarApiMock(page, opciones = {}) {
                 body: JSON.stringify(data)
             });
 
+        // --- AUTH ---
+        if (ruta === '/api/auth/login' && metodo === 'POST') {
+            if (!cuerpo?.usuario || !cuerpo?.password) {
+                return responder({ ok: false, mensaje: 'Ingrese usuario y contrasena.' }, 400);
+            }
+            if (cuerpo.usuario === 'admin' && cuerpo.password === 'admin123') {
+                return responder({
+                    ok: true,
+                    token: 'token-demo-valido.firma',
+                    usuario: { id: 0, usuario: 'admin', nombres: 'Administrador', rol: 'ADMIN' }
+                });
+            }
+            return responder({ ok: false, mensaje: 'Credenciales incorrectas.' }, 401);
+        }
+        if (ruta === '/api/auth/me' && metodo === 'GET') {
+            const auth = req.headers()['authorization'] || '';
+            if (auth === 'Bearer token-demo-valido.firma') {
+                return responder({ ok: true, usuario: { id: 0, usuario: 'admin', rol: 'ADMIN' } });
+            }
+            return responder({ ok: false, mensaje: 'Sesion no valida o expirada.' }, 401);
+        }
+        if (ruta === '/api/auth/logout' && metodo === 'POST') {
+            return responder({ ok: true, mensaje: 'Sesion cerrada correctamente.' });
+        }
+
         // --- CLIENTES ---
         if (ruta === '/api/clientes' && metodo === 'GET') {
             const q = (url.searchParams.get('busqueda') || '').toLowerCase();
@@ -398,10 +423,55 @@ async function configurarApiMock(page, opciones = {}) {
     });
 }
 
+/**
+ * Función auxiliar de autenticación.
+ * Centraliza el inicio de sesión con credenciales válidas para evitar
+ * duplicación de código en las pruebas posteriores.
+ */
+async function login(page) {
+    await page.goto('/');
+    await page.getByLabel('Usuario', { exact: true }).fill('admin');
+    await page.getByLabel('Contrasena', { exact: true }).fill('admin123');
+    await page.getByRole('button', { name: 'Iniciar sesion' }).click();
+    await expect(page.getByRole('button', { name: 'Cerrar sesion' })).toBeVisible();
+}
+
+// Prueba 0: Validación del proceso de autenticación con token y cierre de sesión
+test('debe validar el proceso de autenticacion y cierre de sesion - Robalino Alejandro', async ({ page }) => {
+    await configurarApiMock(page);
+    await page.goto('/');
+
+    // Verificar estado inicial del login
+    await expect(page.locator('#login-message')).toHaveText('');
+    await expect(page.getByRole('button', { name: 'Cerrar sesion' })).not.toBeVisible();
+
+    // Intentar con credenciales inválidas
+    await page.getByLabel('Usuario', { exact: true }).fill('alejandro_invalido');
+    await page.getByLabel('Contrasena', { exact: true }).fill('claveIncorrecta2026');
+    await page.getByRole('button', { name: 'Iniciar sesion' }).click();
+    await expect(page.locator('#login-message')).toHaveText('Credenciales incorrectas.');
+    await expect(page.getByRole('button', { name: 'Cerrar sesion' })).not.toBeVisible();
+
+    // Ingresar credenciales válidas y verificar acceso al panel
+    await page.getByLabel('Usuario', { exact: true }).fill('admin');
+    await page.getByLabel('Contrasena', { exact: true }).fill('admin123');
+    await page.getByRole('button', { name: 'Iniciar sesion' }).click();
+    await expect(page.getByRole('button', { name: 'Cerrar sesion' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Iniciar sesion' })).not.toBeVisible();
+
+    // Recargar página y verificar persistencia de sesión por token
+    await page.reload();
+    await expect(page.getByRole('button', { name: 'Cerrar sesion' })).toBeVisible();
+
+    // Cerrar sesión y confirmar regreso al formulario de login
+    await page.getByRole('button', { name: 'Cerrar sesion' }).click();
+    await expect(page.getByRole('heading', { name: 'Iniciar sesion' })).toBeVisible();
+});
+
 // Prueba 1: Carga inicial del panel principal y navegación entre todas las secciones
 test('debe cargar el panel principal y navegar entre secciones - Robalino Alejandro', async ({ page }) => {
     await configurarApiMock(page);
-    await page.goto('/');
+    await login(page);
 
     // Verificar las 4 tarjetas de resumen en el panel principal
     await expect(page.locator('#tarjetas-resumen .tarjeta')).toHaveCount(4);
@@ -424,7 +494,7 @@ test('debe cargar el panel principal y navegar entre secciones - Robalino Alejan
 // Prueba 2: CRUD completo, búsqueda y manejo de errores en Clientes
 test('debe gestionar clientes con creacion, edicion, busqueda y eliminacion - Robalino Alejandro', async ({ page }) => {
     await configurarApiMock(page);
-    await page.goto('/');
+    await login(page);
     await page.getByRole('button', { name: 'Clientes', exact: true }).click();
 
     // Verificar listado inicial
@@ -489,7 +559,7 @@ test('debe gestionar clientes con creacion, edicion, busqueda y eliminacion - Ro
 // Prueba 3: CRUD completo y búsqueda en Vehículos
 test('debe gestionar vehiculos con creacion, edicion, busqueda y eliminacion - Robalino Alejandro', async ({ page }) => {
     await configurarApiMock(page);
-    await page.goto('/');
+    await login(page);
     await page.getByRole('button', { name: 'Vehiculos', exact: true }).click();
 
     await expect(page.locator('#tabla-vehiculos tbody tr')).toHaveCount(1);
@@ -541,7 +611,7 @@ test('debe gestionar vehiculos con creacion, edicion, busqueda y eliminacion - R
 // Prueba 4: CRUD completo y búsqueda en Servicios
 test('debe gestionar servicios con creacion, edicion, busqueda y eliminacion - Robalino Alejandro', async ({ page }) => {
     await configurarApiMock(page);
-    await page.goto('/');
+    await login(page);
     await page.getByRole('button', { name: 'Servicios', exact: true }).click();
 
     await expect(page.locator('#tabla-servicios tbody tr')).toHaveCount(2);
@@ -590,7 +660,7 @@ test('debe gestionar servicios con creacion, edicion, busqueda y eliminacion - R
 // Prueba 5: CRUD completo y búsqueda en Mecánicos
 test('debe gestionar mecanicos con creacion, edicion, busqueda y eliminacion - Robalino Alejandro', async ({ page }) => {
     await configurarApiMock(page);
-    await page.goto('/');
+    await login(page);
     await page.getByRole('button', { name: 'Mecanicos', exact: true }).click();
 
     await expect(page.locator('#tabla-mecanicos tbody tr')).toHaveCount(2);
@@ -645,7 +715,7 @@ test('debe gestionar mecanicos con creacion, edicion, busqueda y eliminacion - R
 // Prueba 6: Órdenes de trabajo (filtros, detalle de servicios, validaciones, crear, editar y eliminar)
 test('debe gestionar ordenes de trabajo con detalle de servicios y filtros - Robalino Alejandro', async ({ page }) => {
     await configurarApiMock(page);
-    await page.goto('/');
+    await login(page);
     await page.getByRole('button', { name: 'Ordenes', exact: true }).click();
 
     // Verificar listado inicial (incluye orden ENTREGADA marcada como Cerrada)
@@ -727,7 +797,7 @@ test('debe gestionar ordenes de trabajo con detalle de servicios y filtros - Rob
 // Prueba 7: Consultas parametrizadas y manejo de error de conexión en api.js
 test('debe ejecutar consultas por cliente y fechas y manejar errores de red - Robalino Alejandro', async ({ page }) => {
     await configurarApiMock(page);
-    await page.goto('/');
+    await login(page);
     await page.getByRole('button', { name: 'Consultas', exact: true }).click();
 
     // Consultar todas las órdenes por cliente (cédula vacía)

@@ -56,6 +56,7 @@ app.use(async (req, res, next) => {
 });
 
 // --- Rutas de la API ---------------------------------------------------------
+app.use('/api/auth',      require('./routes/auth.routes'));
 app.use('/api/clientes',  require('./routes/clientes.routes'));
 app.use('/api/vehiculos', require('./routes/vehiculos.routes'));
 app.use('/api/servicios', require('./routes/servicios.routes'));

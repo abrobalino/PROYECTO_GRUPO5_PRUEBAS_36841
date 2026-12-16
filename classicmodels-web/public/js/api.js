@@ -9,9 +9,13 @@ const API = {
 
   // Peticion generica. Devuelve siempre un objeto { ok, ... }
   async pedir(ruta, metodo = 'GET', cuerpo = null) {
+    const token = localStorage.getItem('taller_token');
+    const headers = { 'Content-Type': 'application/json' };
+    if (token) headers['Authorization'] = 'Bearer ' + token;
+
     const opciones = {
       method: metodo,
-      headers: { 'Content-Type': 'application/json' }
+      headers
     };
     if (cuerpo) opciones.body = JSON.stringify(cuerpo);
 

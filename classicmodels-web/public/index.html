@@ -8,6 +8,28 @@
 </head>
 <body>
 
+<!-- ===================== PANTALLA DE LOGIN ===================== -->
+<section id="pantalla-login" class="formulario" style="max-width:420px;margin:60px auto;">
+  <h1>Iniciar sesion</h1>
+  <p class="subtitulo">Acceso al sistema de gestion del Taller Mecanico</p>
+  <form id="form-login" onsubmit="iniciarSesion(event)">
+    <div class="campo">
+      <label for="login-usuario">Usuario</label>
+      <input type="text" id="login-usuario" autocomplete="username">
+    </div>
+    <div class="campo">
+      <label for="login-password">Contrasena</label>
+      <input type="password" id="login-password" autocomplete="current-password">
+    </div>
+    <p id="login-message" role="alert" style="color:#c0392b;min-height:1.2em;"></p>
+    <div class="acciones-formulario">
+      <button type="submit" class="boton boton-principal">Iniciar sesion</button>
+    </div>
+  </form>
+</section>
+
+<div id="app-principal" class="oculto">
+
 <!-- ===================== BARRA SUPERIOR ===================== -->
 <header class="barra-superior">
   <div class="marca">Taller Mecanico</div>
@@ -19,6 +41,7 @@
     <button class="boton-menu" data-seccion="servicios">Servicios</button>
     <button class="boton-menu" data-seccion="mecanicos">Mecanicos</button>
     <button class="boton-menu" data-seccion="consultas">Consultas</button>
+    <button class="boton-menu" id="btn-logout" onclick="cerrarSesion()">Cerrar sesion</button>
   </nav>
 </header>
 
@@ -255,6 +278,7 @@
   </section>
 
 </main>
+</div>
 
 <div id="aviso" class="aviso flotante oculto"></div>
 

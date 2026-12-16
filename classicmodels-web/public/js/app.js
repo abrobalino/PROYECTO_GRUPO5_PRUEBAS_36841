@@ -14,12 +14,60 @@
 //  10. Consultas
 // ===========================================================================
 
-// ---------- 1. ARRANQUE -----------------------------------------------------
-// No hay inicio de sesion: la aplicacion abre directamente en el panel.
-document.addEventListener('DOMContentLoaded', cargarInicio);
+// ---------- 1. ARRANQUE Y AUTENTICACION -------------------------------------
+document.addEventListener('DOMContentLoaded', verificarSesion);
+
+function mostrarLogin() {
+  document.getElementById('pantalla-login').classList.remove('oculto');
+  document.getElementById('app-principal').classList.add('oculto');
+}
+
+function mostrarAplicacion() {
+  document.getElementById('pantalla-login').classList.add('oculto');
+  document.getElementById('app-principal').classList.remove('oculto');
+  cargarInicio();
+}
+
+async function verificarSesion() {
+  const token = localStorage.getItem('taller_token');
+  if (!token) return mostrarLogin();
+
+  const r = await API.get('/api/auth/me');
+  if (r.ok) mostrarAplicacion();
+  else {
+    localStorage.removeItem('taller_token');
+    mostrarLogin();
+  }
+}
+
+async function iniciarSesion(evento) {
+  if (evento) evento.preventDefault();
+  const msg = document.getElementById('login-message');
+  msg.textContent = '';
+
+  const usuario = document.getElementById('login-usuario').value.trim();
+  const password = document.getElementById('login-password').value;
+
+  const r = await API.post('/api/auth/login', { usuario, password });
+  if (!r.ok) {
+    msg.textContent = r.mensaje || 'Credenciales incorrectas.';
+    return;
+  }
+
+  localStorage.setItem('taller_token', r.token);
+  document.getElementById('login-password').value = '';
+  mostrarAplicacion();
+}
+
+async function cerrarSesion() {
+  await API.post('/api/auth/logout');
+  localStorage.removeItem('taller_token');
+  document.getElementById('login-message').textContent = '';
+  mostrarLogin();
+}
 
 // ---------- 2. NAVEGACION ---------------------------------------------------
-document.querySelectorAll('.boton-menu').forEach(boton => {
+document.querySelectorAll('.boton-menu[data-seccion]').forEach(boton => {
   boton.addEventListener('click', () => {
     document.querySelectorAll('.boton-menu').forEach(b => b.classList.remove('activo'));
     boton.classList.add('activo');
