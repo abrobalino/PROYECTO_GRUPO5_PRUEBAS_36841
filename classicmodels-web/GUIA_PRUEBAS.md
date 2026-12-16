@@ -91,3 +91,50 @@ node ./node_modules/@playwright/test/cli.js test --project=chromium
      node ./node_modules/@playwright/test/cli.js test --ui
      ```
    - En la vista `--ui` puedes recorrer cada paso de cada prueba con su captura en tiempo real.
+
+
+---
+
+## 5. Pruebas de estrés con Apache JMeter
+
+El archivo `classicmodels-web/Taller_Mecanico_Stress_Test.jmx` es **multiplataforma** (funciona exactamente igual en Windows y en Linux) y viene configurado por defecto para `http://127.0.0.1:4000` con 50 usuarios concurrentes, 10 s de ramp-up y 5 iteraciones sobre los endpoints principales de la API.
+
+### Cómo ejecutarlo en Windows o Linux (modo gráfico — recomendado para capturas)
+1. Levanta primero el servidor del proyecto:
+   ```bash
+   cd classicmodels-web
+   npm start
+   ```
+2. Abre Apache JMeter (`jmeter.bat` en Windows o `jmeter` en Linux).
+3. Ve a **File → Open** y selecciona `classicmodels-web/Taller_Mecanico_Stress_Test.jmx`.
+4. (Opcional) En el nodo raíz **Taller Mecanico - Prueba de Estres**, puedes ajustar `HOST`, `PORT`, `USERS`, `RAMP_UP` o `LOOPS`.
+5. Presiona el botón verde **Start (▶)**.
+6. Haz clic en **Summary Report** y **Aggregate Report** para ver tiempos de respuesta, throughput y tasa de error, y toma tus capturas de pantalla.
+
+### Cómo ejecutarlo por consola con reporte HTML
+```bash
+cd classicmodels-web
+jmeter -n -t Taller_Mecanico_Stress_Test.jmx -l resultados-jmeter.jtl -e -o reporte-jmeter
+```
+Luego abre `reporte-jmeter/index.html` en el navegador para ver las gráficas y tomar capturas.
+
+---
+
+## 6. Pruebas de seguridad con OWASP ZAP
+
+### Escaneo automatizado (Automated Scan)
+1. Asegúrate de que el servidor esté corriendo en `http://127.0.0.1:4000` (`npm start`).
+2. Abre **OWASP ZAP** (en Windows o Linux).
+3. En la pantalla inicial **Quick Start**, haz clic en **Automated Scan**.
+4. En **URL to attack**, ingresa:
+   ```
+   http://127.0.0.1:4000
+   ```
+5. Deja marcado **Use traditional spider** (y opcionalmente **Ajax Spider** si quieres explorar interacciones JS) y haz clic en **Attack**.
+6. Al finalizar, revisa la pestaña **Alerts** en la parte inferior para ver los hallazgos clasificados por severidad (High, Medium, Low, Informational) y toma captura.
+
+### Cómo generar el reporte HTML de OWASP ZAP
+1. En el menú superior de ZAP, ve a **Report → Generate Report...**
+2. Selecciona la plantilla **Traditional HTML Report** (o **Modern HTML Report**).
+3. Elige la carpeta de destino y haz clic en **Generate Report**.
+4. Abre el archivo HTML generado en el navegador para revisar y capturar el resumen de alertas.
