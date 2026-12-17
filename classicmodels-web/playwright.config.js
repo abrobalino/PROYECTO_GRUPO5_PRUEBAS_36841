@@ -4,7 +4,8 @@ const { defineConfig, devices } = require('@playwright/test');
 
 module.exports = defineConfig({
     // Carpeta donde se alojan los archivos de pruebas funcionales
-    testDir: './tests',
+    testDir: './test',
+    testMatch: /.*\.spec\.js/,
 
     // Tiempo máximo permitido para la ejecución de cada prueba (30 segundos)
     timeout: 30000,

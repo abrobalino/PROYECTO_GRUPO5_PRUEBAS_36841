@@ -437,7 +437,7 @@ async function login(page) {
 }
 
 // Prueba 0: Validación del proceso de autenticación con token y cierre de sesión
-test('debe validar el proceso de autenticacion y cierre de sesion - Robalino Alejandro', async ({ page }) => {
+test('debe validar el proceso de autenticacion y cierre de sesion', async ({ page }) => {
     await configurarApiMock(page);
     await page.goto('/');
 
@@ -469,7 +469,7 @@ test('debe validar el proceso de autenticacion y cierre de sesion - Robalino Ale
 });
 
 // Prueba 1: Carga inicial del panel principal y navegación entre todas las secciones
-test('debe cargar el panel principal y navegar entre secciones - Robalino Alejandro', async ({ page }) => {
+test('debe cargar el panel principal y navegar entre secciones', async ({ page }) => {
     await configurarApiMock(page);
     await login(page);
 
@@ -492,7 +492,7 @@ test('debe cargar el panel principal y navegar entre secciones - Robalino Alejan
 });
 
 // Prueba 2: CRUD completo, búsqueda y manejo de errores en Clientes
-test('debe gestionar clientes con creacion, edicion, busqueda y eliminacion - Robalino Alejandro', async ({ page }) => {
+test('debe gestionar clientes con creacion, edicion, busqueda y eliminacion', async ({ page }) => {
     await configurarApiMock(page);
     await login(page);
     await page.getByRole('button', { name: 'Clientes', exact: true }).click();
@@ -557,7 +557,7 @@ test('debe gestionar clientes con creacion, edicion, busqueda y eliminacion - Ro
 });
 
 // Prueba 3: CRUD completo y búsqueda en Vehículos
-test('debe gestionar vehiculos con creacion, edicion, busqueda y eliminacion - Robalino Alejandro', async ({ page }) => {
+test('debe gestionar vehiculos con creacion, edicion, busqueda y eliminacion', async ({ page }) => {
     await configurarApiMock(page);
     await login(page);
     await page.getByRole('button', { name: 'Vehiculos', exact: true }).click();
@@ -609,7 +609,7 @@ test('debe gestionar vehiculos con creacion, edicion, busqueda y eliminacion - R
 });
 
 // Prueba 4: CRUD completo y búsqueda en Servicios
-test('debe gestionar servicios con creacion, edicion, busqueda y eliminacion - Robalino Alejandro', async ({ page }) => {
+test('debe gestionar servicios con creacion, edicion, busqueda y eliminacion', async ({ page }) => {
     await configurarApiMock(page);
     await login(page);
     await page.getByRole('button', { name: 'Servicios', exact: true }).click();
@@ -658,7 +658,7 @@ test('debe gestionar servicios con creacion, edicion, busqueda y eliminacion - R
 });
 
 // Prueba 5: CRUD completo y búsqueda en Mecánicos
-test('debe gestionar mecanicos con creacion, edicion, busqueda y eliminacion - Robalino Alejandro', async ({ page }) => {
+test('debe gestionar mecanicos con creacion, edicion, busqueda y eliminacion', async ({ page }) => {
     await configurarApiMock(page);
     await login(page);
     await page.getByRole('button', { name: 'Mecanicos', exact: true }).click();
@@ -713,7 +713,7 @@ test('debe gestionar mecanicos con creacion, edicion, busqueda y eliminacion - R
 });
 
 // Prueba 6: Órdenes de trabajo (filtros, detalle de servicios, validaciones, crear, editar y eliminar)
-test('debe gestionar ordenes de trabajo con detalle de servicios y filtros - Robalino Alejandro', async ({ page }) => {
+test('debe gestionar ordenes de trabajo con detalle de servicios y filtros', async ({ page }) => {
     await configurarApiMock(page);
     await login(page);
     await page.getByRole('button', { name: 'Ordenes', exact: true }).click();
@@ -795,7 +795,7 @@ test('debe gestionar ordenes de trabajo con detalle de servicios y filtros - Rob
 });
 
 // Prueba 7: Consultas parametrizadas y manejo de error de conexión en api.js
-test('debe ejecutar consultas por cliente y fechas y manejar errores de red - Robalino Alejandro', async ({ page }) => {
+test('debe ejecutar consultas por cliente y fechas y manejar errores de red', async ({ page }) => {
     await configurarApiMock(page);
     await login(page);
     await page.getByRole('button', { name: 'Consultas', exact: true }).click();
