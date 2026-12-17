@@ -1,7 +1,6 @@
 // Importación de utilidades principales de configuración y perfiles de dispositivos
 //ALEJANDROROBALINO
 const { defineConfig, devices } = require('@playwright/test');
-//commits
 module.exports = defineConfig({
     // Carpeta donde se alojan los archivos de pruebas funcionales
     testDir: './test',
