@@ -9,10 +9,10 @@
 <body>
 
 <!-- ===================== PANTALLA DE LOGIN ===================== -->
-<section id="pantalla-login" class="formulario" style="max-width:420px;margin:60px auto;">
+<section id="pantalla-login" class="formulario pantalla-login">
   <h1>Iniciar sesion</h1>
   <p class="subtitulo">Acceso al sistema de gestion del Taller Mecanico</p>
-  <form id="form-login" onsubmit="iniciarSesion(event)">
+  <form id="form-login">
     <div class="campo">
       <label for="login-usuario">Usuario</label>
       <input type="text" id="login-usuario" autocomplete="username">
@@ -21,7 +21,7 @@
       <label for="login-password">Contrasena</label>
       <input type="password" id="login-password" autocomplete="current-password">
     </div>
-    <p id="login-message" role="alert" style="color:#c0392b;min-height:1.2em;"></p>
+    <p id="login-message" class="mensaje-login" role="alert"></p>
     <div class="acciones-formulario">
       <button type="submit" class="boton boton-principal">Iniciar sesion</button>
     </div>
@@ -41,7 +41,7 @@
     <button class="boton-menu" data-seccion="servicios">Servicios</button>
     <button class="boton-menu" data-seccion="mecanicos">Mecanicos</button>
     <button class="boton-menu" data-seccion="consultas">Consultas</button>
-    <button class="boton-menu" id="btn-logout" onclick="cerrarSesion()">Cerrar sesion</button>
+    <button class="boton-menu" id="btn-logout" data-accion="cerrarSesion">Cerrar sesion</button>
   </nav>
 </header>
 
@@ -72,8 +72,8 @@
         <option>TERMINADA</option>
         <option>ENTREGADA</option>
       </select>
-      <button class="boton" onclick="cargarOrdenes()">Buscar</button>
-      <button class="boton boton-principal" onclick="abrirFormularioOrden()">Nueva orden</button>
+      <button class="boton" data-accion="cargarOrdenes">Buscar</button>
+      <button class="boton boton-principal" data-accion="abrirFormularioOrden">Nueva orden</button>
     </div>
 
     <div id="formulario-orden" class="formulario oculto">
@@ -81,7 +81,7 @@
       <input type="hidden" id="ord-numero">
 
       <div class="rejilla">
-        <div class="campo"><label for="ord-cliente">Cliente *</label><select id="ord-cliente" onchange="llenarVehiculosDeCliente()"></select></div>
+        <div class="campo"><label for="ord-cliente">Cliente *</label><select id="ord-cliente"></select></div>
         <div class="campo"><label for="ord-placa">Vehiculo *</label><select id="ord-placa"></select></div>
         <div class="campo"><label for="ord-mecanico">Mecanico *</label><select id="ord-mecanico"></select></div>
         <div class="campo"><label for="ord-fecha">Fecha *</label><input type="date" id="ord-fecha"></div>
@@ -100,14 +100,14 @@
       <div class="barra-acciones">
         <select id="ord-servicio" aria-label="Seleccionar servicio"></select>
         <input type="number" id="ord-cantidad" value="1" min="1" class="corto" aria-label="Cantidad del servicio">
-        <button class="boton" onclick="agregarLineaOrden()">Agregar servicio</button>
+        <button class="boton" data-accion="agregarLineaOrden">Agregar servicio</button>
       </div>
       <div id="detalle-orden" class="contenedor-tabla"></div>
       <p class="total-orden">Total: <strong id="ord-total">$0,00</strong></p>
 
       <div class="acciones-formulario">
-        <button class="boton boton-principal" onclick="guardarOrden()">Guardar</button>
-        <button class="boton" onclick="cerrarFormularioOrden()">Cancelar</button>
+        <button class="boton boton-principal" data-accion="guardarOrden">Guardar</button>
+        <button class="boton" data-accion="cerrarFormularioOrden">Cancelar</button>
       </div>
     </div>
 
@@ -121,8 +121,8 @@
 
     <div class="barra-acciones">
       <input type="text" id="buscar-cliente" placeholder="Buscar por nombre o cedula..." aria-label="Buscar clientes">
-      <button class="boton" onclick="cargarClientes()">Buscar</button>
-      <button class="boton boton-principal" onclick="abrirFormularioCliente()">Nuevo cliente</button>
+      <button class="boton" data-accion="cargarClientes">Buscar</button>
+      <button class="boton boton-principal" data-accion="abrirFormularioCliente">Nuevo cliente</button>
     </div>
 
     <div id="formulario-cliente" class="formulario oculto">
@@ -137,8 +137,8 @@
       </div>
 
       <div class="acciones-formulario">
-        <button class="boton boton-principal" onclick="guardarCliente()">Guardar</button>
-        <button class="boton" onclick="cerrarFormularioCliente()">Cancelar</button>
+        <button class="boton boton-principal" data-accion="guardarCliente">Guardar</button>
+        <button class="boton" data-accion="cerrarFormularioCliente">Cancelar</button>
       </div>
     </div>
 
@@ -152,8 +152,8 @@
 
     <div class="barra-acciones">
       <input type="text" id="buscar-vehiculo" placeholder="Placa, marca o modelo..." aria-label="Buscar vehiculos">
-      <button class="boton" onclick="cargarVehiculos()">Buscar</button>
-      <button class="boton boton-principal" onclick="abrirFormularioVehiculo()">Nuevo vehiculo</button>
+      <button class="boton" data-accion="cargarVehiculos">Buscar</button>
+      <button class="boton boton-principal" data-accion="abrirFormularioVehiculo">Nuevo vehiculo</button>
     </div>
 
     <div id="formulario-vehiculo" class="formulario oculto">
@@ -168,8 +168,8 @@
       </div>
 
       <div class="acciones-formulario">
-        <button class="boton boton-principal" onclick="guardarVehiculo()">Guardar</button>
-        <button class="boton" onclick="cerrarFormularioVehiculo()">Cancelar</button>
+        <button class="boton boton-principal" data-accion="guardarVehiculo">Guardar</button>
+        <button class="boton" data-accion="cerrarFormularioVehiculo">Cancelar</button>
       </div>
     </div>
 
@@ -183,8 +183,8 @@
 
     <div class="barra-acciones">
       <input type="text" id="buscar-servicio" placeholder="Buscar por nombre o codigo..." aria-label="Buscar servicios">
-      <button class="boton" onclick="cargarServicios()">Buscar</button>
-      <button class="boton boton-principal" onclick="abrirFormularioServicio()">Nuevo servicio</button>
+      <button class="boton" data-accion="cargarServicios">Buscar</button>
+      <button class="boton boton-principal" data-accion="abrirFormularioServicio">Nuevo servicio</button>
     </div>
 
     <div id="formulario-servicio" class="formulario oculto">
@@ -199,8 +199,8 @@
       </div>
 
       <div class="acciones-formulario">
-        <button class="boton boton-principal" onclick="guardarServicio()">Guardar</button>
-        <button class="boton" onclick="cerrarFormularioServicio()">Cancelar</button>
+        <button class="boton boton-principal" data-accion="guardarServicio">Guardar</button>
+        <button class="boton" data-accion="cerrarFormularioServicio">Cancelar</button>
       </div>
     </div>
 
@@ -214,8 +214,8 @@
 
     <div class="barra-acciones">
       <input type="text" id="buscar-mecanico" placeholder="Nombre o especialidad..." aria-label="Buscar mecanicos">
-      <button class="boton" onclick="cargarMecanicos()">Buscar</button>
-      <button class="boton boton-principal" onclick="abrirFormularioMecanico()">Nuevo mecanico</button>
+      <button class="boton" data-accion="cargarMecanicos">Buscar</button>
+      <button class="boton boton-principal" data-accion="abrirFormularioMecanico">Nuevo mecanico</button>
     </div>
 
     <div id="formulario-mecanico" class="formulario oculto">
@@ -242,8 +242,8 @@
       </div>
 
       <div class="acciones-formulario">
-        <button class="boton boton-principal" onclick="guardarMecanico()">Guardar</button>
-        <button class="boton" onclick="cerrarFormularioMecanico()">Cancelar</button>
+        <button class="boton boton-principal" data-accion="guardarMecanico">Guardar</button>
+        <button class="boton" data-accion="cerrarFormularioMecanico">Cancelar</button>
       </div>
     </div>
 
@@ -260,7 +260,7 @@
       <p class="ayuda">Historial de ordenes de todos los vehiculos de un cliente</p>
       <div class="barra-acciones">
         <input type="text" id="consulta-cliente" maxlength="10" placeholder="Cedula (vacio = todos)" aria-label="Buscar ordenes por cedula de cliente">
-        <button class="boton boton-principal" onclick="consultarOrdenesCliente()">Consultar</button>
+        <button class="boton boton-principal" data-accion="consultarOrdenesCliente">Consultar</button>
       </div>
       <div id="tabla-consulta-cliente" class="contenedor-tabla"></div>
     </div>
@@ -271,7 +271,7 @@
       <div class="barra-acciones">
         <label for="consulta-desde">Desde</label><input type="date" id="consulta-desde" value="2026-09-01">
         <label for="consulta-hasta">Hasta</label><input type="date" id="consulta-hasta" value="2026-09-30">
-        <button class="boton boton-principal" onclick="consultarOrdenesFechas()">Consultar</button>
+        <button class="boton boton-principal" data-accion="consultarOrdenesFechas">Consultar</button>
       </div>
       <div id="tabla-consulta-fechas" class="contenedor-tabla"></div>
     </div>

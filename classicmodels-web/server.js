@@ -18,6 +18,33 @@ const PUERTO = process.env.PORT || 4000;
 
 // --- Configuracion de Express ------------------------------------------------
 
+// Cabeceras de seguridad HTTP (alertas 10038, 10055, 10020 y 10021 de OWASP ZAP).
+// Van antes que todo lo demas para cubrir tambien archivos estaticos y errores.
+const CABECERAS_SEGURIDAD = {
+  'Content-Security-Policy': [
+    "default-src 'self'",
+    "script-src 'self'",
+    "style-src 'self'",
+    "img-src 'self' data:",
+    "connect-src 'self'",
+    "object-src 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+    "frame-ancestors 'none'"
+  ].join('; '),
+  'X-Frame-Options': 'DENY',
+  'X-Content-Type-Options': 'nosniff',
+  'Referrer-Policy': 'no-referrer',
+  'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
+  'Cross-Origin-Opener-Policy': 'same-origin',
+  'Cross-Origin-Resource-Policy': 'same-origin'
+};
+
+app.use((req, res, next) => {
+  res.set(CABECERAS_SEGURIDAD);
+  next();
+});
+
 // Permite leer el JSON que envia el cliente en req.body
 app.use(express.json());
 
@@ -70,6 +97,21 @@ app.get('/api/ping', (req, res) => res.json({
   mensaje: 'Servidor activo',
   baseDeDatos: datos.estaConectado ? 'CONECTADA (Cloud Firestore)' : 'DESCONECTADA'
 }));
+
+// --- Rutas inexistentes y errores --------------------------------------------
+// Las paginas de error por defecto de Express reemplazan la CSP por una
+// incompleta, por eso se responde siempre en JSON desde aqui.
+app.use((req, res) => res.status(404).json({ ok: false, mensaje: 'Ruta no encontrada.' }));
+
+app.use((err, req, res, next) => {
+  if (res.headersSent) return next(err);
+  const estado = err.status || 500;
+  if (estado >= 500) console.error(err);
+  return res.status(estado).json({
+    ok: false,
+    mensaje: estado >= 500 ? 'Error interno del servidor.' : 'Peticion no valida.'
+  });
+});
 
 // --- Arranque ----------------------------------------------------------------
 if (require.main === module) {

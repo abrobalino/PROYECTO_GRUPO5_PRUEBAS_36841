@@ -1,0 +1,104 @@
+{
+  "proyecto": "Sistema gestor de taller automotriz",
+  "herramienta": "OWASP ZAP",
+  "configuracion": {
+    "proxy": true,
+    "peticiones_origen": "Coleccion de Postman",
+    "modo_servidor": "prueba (lee Firebase, no escribe)",
+    "spider_tradicional": { "urls_encontradas": 24 },
+    "ajax_spider": { "navegador": "Firefox headless", "paginas_encontradas": 14 },
+    "escaneo_activo": { "ataques_aprox": "9000+", "inyecciones_encontradas": 0 }
+  },
+  "resumen": {
+    "antes": { "alto": 1, "medio": 3, "bajo": 2, "informativo": 3, "total": 9 },
+    "despues": { "alto": 1, "medio": 0, "bajo": 2, "informativo": 3, "total": 6 }
+  },
+  "alertas_antes": [
+    {
+      "nombre": "Ruta Transversal",
+      "riesgo": "Alto",
+      "cwe": 22,
+      "decision": "Falso positivo",
+      "motivo": "Telefono valido de 10 digitos (1799887766); el codigo no lo usa para abrir archivos; confianza baja"
+    },
+    {
+      "nombre": "CSP: Failure to Define Directive with No Fallback",
+      "riesgo": "Medio",
+      "cwe": 693,
+      "sistemica": true,
+      "decision": "Corregida",
+      "correccion": "CSP completa en todas las respuestas y pagina 404 propia"
+    },
+    {
+      "nombre": "Cabecera CSP no configurada",
+      "riesgo": "Medio",
+      "cwe": 693,
+      "instancias": 2,
+      "decision": "Corregida",
+      "correccion": "Middleware que envia la CSP"
+    },
+    {
+      "nombre": "Falta de cabecera Anti-Clickjacking",
+      "riesgo": "Medio",
+      "cwe": 1021,
+      "decision": "Corregida",
+      "correccion": "X-Frame-Options: DENY y frame-ancestors 'none'"
+    },
+    {
+      "nombre": "Falta encabezado X-Content-Type-Options",
+      "riesgo": "Bajo",
+      "cwe": 693,
+      "decision": "Corregida",
+      "correccion": "X-Content-Type-Options: nosniff"
+    },
+    {
+      "nombre": "Divulgacion de Marcas de Tiempo Unix",
+      "riesgo": "Bajo",
+      "cwe": 497,
+      "decision": "Falso positivo",
+      "motivo": "El numero 1712345678 es la cedula de un cliente"
+    },
+    {
+      "nombre": "Aplicacion Web Moderna",
+      "riesgo": "Informativo",
+      "decision": "Sin accion",
+      "motivo": "Aviso de que conviene usar el AJAX Spider (ya utilizado)"
+    },
+    {
+      "nombre": "Divulgacion de informacion: comentarios sospechosos",
+      "riesgo": "Informativo",
+      "cwe": 615,
+      "decision": "Sin accion",
+      "motivo": "Comentario con la palabra select; no revela datos sensibles"
+    },
+    {
+      "nombre": "User Agent Fuzzer",
+      "riesgo": "Informativo",
+      "decision": "Sin accion",
+      "motivo": "La respuesta no cambia segun el user agent"
+    }
+  ],
+  "alertas_nuevas_despues": [
+    {
+      "nombre": "Cross Site Scripting persistente en respuesta JSON",
+      "riesgo": "Bajo",
+      "cwe": 79,
+      "decision": "Pendiente (recomendacion)",
+      "motivo": "Ya existia en el codigo original; ZAP no la detecto en el primer escaneo. La interfaz muestra el campo como texto y la nueva CSP bloquea scripts en la pagina.",
+      "recomendacion": "Validar el campo observaciones de las ordenes en la API"
+    }
+  ],
+  "cabeceras_verificadas_despues": [
+    "Content-Security-Policy",
+    "X-Frame-Options: DENY",
+    "X-Content-Type-Options: nosniff"
+  ],
+  "pruebas_de_regresion": {
+    "playwright": { "ejecuciones": 16, "aprobadas": 16 },
+    "jest": { "pruebas": 89, "suites": 8, "aprobadas": 89, "cobertura_sentencias": "92.13%" }
+  },
+  "recomendaciones": [
+    "Validar los datos en la API (rechazar etiquetas HTML en observaciones)",
+    "Exigir el token en todas las rutas"
+  ]
+}

@@ -252,6 +252,10 @@ td.acciones { white-space: nowrap; }
   margin-top: 0;
 }
 
+/* ---------- LOGIN ---------- */
+.pantalla-login { max-width: 420px; margin: 60px auto; }
+.mensaje-login { color: #c0392b; min-height: 1.2em; }
+
 /* ---------- 8. PANTALLAS PEQUENAS ---------- */
 @media (max-width: 800px) {
   .barra-superior { flex-wrap: wrap; height: auto; padding: .6rem 1rem; }
