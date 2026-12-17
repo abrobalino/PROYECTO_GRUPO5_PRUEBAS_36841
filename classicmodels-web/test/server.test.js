@@ -45,3 +45,38 @@ describe('Pruebas del Servidor y Estado de Base de Datos', () => {
   });
 });
 
+describe('Cabeceras de seguridad HTTP (OWASP ZAP)', () => {
+  it.each(['/', '/js/app.js', '/api/ping', '/api/clientes', '/ruta-inexistente'])(
+    'GET %s debe incluir las cabeceras de seguridad', async (ruta) => {
+      const res = await request(app).get(ruta);
+      const csp = res.headers['content-security-policy'];
+
+      expect(csp).toContain("default-src 'self'");
+      expect(csp).toContain("form-action 'self'");
+      expect(csp).toContain("frame-ancestors 'none'");
+      expect(csp).not.toContain('unsafe-inline');
+      expect(res.headers['x-frame-options']).toBe('DENY');
+      expect(res.headers['x-content-type-options']).toBe('nosniff');
+      expect(res.headers['x-powered-by']).toBeUndefined();
+    });
+
+  it('El HTML no debe tener eventos ni estilos en linea, porque la CSP los bloquea', async () => {
+    const res = await request(app).get('/');
+    expect(res.text).not.toMatch(/\son\w+=|\sstyle=/);
+  });
+
+  it('Una ruta inexistente debe responder 404 en JSON', async () => {
+    const res = await request(app).get('/ruta-inexistente');
+    expect(res.status).toBe(404);
+    expect(res.body).toEqual({ ok: false, mensaje: 'Ruta no encontrada.' });
+  });
+
+  it('Un JSON mal formado debe responder 400 sin exponer detalles internos', async () => {
+    const res = await request(app)
+      .post('/api/auth/login')
+      .set('Content-Type', 'application/json')
+      .send('{"usuario":');
+    expect(res.status).toBe(400);
+    expect(res.body).toEqual({ ok: false, mensaje: 'Peticion no valida.' });
+  });
+});

@@ -1,0 +1,11 @@
+HTTP/1.1 200 OK
+Accept-Ranges: bytes
+Cache-Control: public, max-age=0
+Last-Modified: Wed, 16 Dec 2026 17:27:23 GMT
+ETag: W/"35d2-1a27fe4fddf"
+Content-Type: text/html; charset=utf-8
+Content-Length: 13778
+Date: Wed, 16 Dec 2026 17:31:50 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+

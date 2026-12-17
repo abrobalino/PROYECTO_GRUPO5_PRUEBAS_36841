@@ -158,8 +158,8 @@ function llenarSelect(id, opciones, vacio = null) {
 }
 
 const botones = (editar, borrar, clave) =>
-  '<button class="boton-mini" onclick="' + editar + '(\'' + clave + '\')">Editar</button>' +
-  '<button class="boton-mini boton-borrar" onclick="' + borrar + '(\'' + clave + '\')">Borrar</button>';
+  '<button class="boton-mini" data-accion="' + editar + '" data-clave="' + escapar(clave) + '">Editar</button>' +
+  '<button class="boton-mini boton-borrar" data-accion="' + borrar + '" data-clave="' + escapar(clave) + '">Borrar</button>';
 
 const valor = id => document.getElementById(id).value.trim();
 
@@ -326,7 +326,7 @@ function dibujarDetalle() {
     cantidad: d.cantidad, subtotal: d.precio * d.cantidad
   }));
   dibujarTabla('detalle-orden', filas, f =>
-    '<button class="boton-mini boton-borrar" onclick="quitarLineaOrden(\'' + f.codigo + '\')">Quitar</button>');
+    '<button class="boton-mini boton-borrar" data-accion="quitarLineaOrden" data-clave="' + escapar(f.codigo) + '">Quitar</button>');
 
   const total = filas.reduce((s, f) => s + f.subtotal, 0);
   document.getElementById('ord-total').textContent = dinero(total);
@@ -675,3 +675,28 @@ async function consultarOrdenesFechas() {
   if (!r.ok) return avisar(r.mensaje, true);
   dibujarTabla('tabla-consulta-fechas', r.datos);
 }
+
+// ---------- 11. EVENTOS -----------------------------------------------------
+// Los botones declaran data-accion (y data-clave) en vez de onclick, para que
+// la Content-Security-Policy pueda prohibir todo el JavaScript en linea.
+const ACCIONES = {
+  cerrarSesion, cargarOrdenes, abrirFormularioOrden,
+  agregarLineaOrden, guardarOrden, cerrarFormularioOrden,
+  cargarClientes, abrirFormularioCliente, guardarCliente,
+  cerrarFormularioCliente, cargarVehiculos, abrirFormularioVehiculo,
+  guardarVehiculo, cerrarFormularioVehiculo, cargarServicios,
+  abrirFormularioServicio, guardarServicio, cerrarFormularioServicio,
+  cargarMecanicos, abrirFormularioMecanico, guardarMecanico,
+  cerrarFormularioMecanico, consultarOrdenesCliente, consultarOrdenesFechas,
+  quitarLineaOrden, editarOrden, eliminarOrden,
+  editarCliente, eliminarCliente, editarVehiculo,
+  eliminarVehiculo, editarServicio, eliminarServicio,
+  editarMecanico, eliminarMecanico
+};
+
+document.addEventListener('click', evento => {
+  const boton = evento.target.closest('[data-accion]');
+  if (boton) ACCIONES[boton.dataset.accion](boton.dataset.clave);
+});
+document.getElementById('form-login').addEventListener('submit', iniciarSesion);
+document.getElementById('ord-cliente').addEventListener('change', () => llenarVehiculosDeCliente());
